@@ -207,28 +207,32 @@ export default function VideoConfModule({ connectedNode, onBack }) {
   }[pipPosition.corner] || 'top-4 right-4';
 
   return (
-    <div className="w-full h-full flex flex-col bg-slate-950 text-slate-100 font-sans overflow-hidden">
+    <div className="w-full h-full flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
       {/* Breadcrumb Header */}
       <BreadcrumbHeader onBack={onBack} title={`Video Call — ${targetNodeName}`} />
 
-      {/* Google Meet Top Navigation Bar */}
-      <div className="bg-slate-900/90 border-b border-slate-800 px-6 py-2.5 flex items-center justify-between text-xs backdrop-blur-md flex-shrink-0">
+      {/* Top Navigation Bar */}
+      <div className="bg-white border-b border-slate-200/80 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs flex-shrink-0">
         <div className="flex items-center gap-3">
-          <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full border font-bold font-mono ${callStatus.status === 'connected' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-300 border-slate-700'}`}>
+          <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full border font-medium font-mono ${
+            callStatus.status === 'connected'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : 'bg-slate-100 text-slate-700 border-slate-200'
+          }`}>
             <Wifi className="w-3.5 h-3.5" />
             <span>{callStatusLabel}</span>
           </div>
-          <span className="text-slate-600">|</span>
-          <span className="text-slate-300 font-semibold flex items-center gap-2">
-            <span>SELECTED PEER: <strong className="text-indigo-400">{targetNodeName} ({targetNodeIp})</strong></span>
+          <span className="text-slate-300">|</span>
+          <span className="text-slate-600 font-medium">
+            Peer: <strong className="text-slate-900">{targetNodeName} ({targetNodeIp})</strong>
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {/* QKD Key Selector */}
-          <div className="flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/80">
-            <Key className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-[10px] text-slate-400 font-bold uppercase">QKD Key:</span>
+          <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200">
+            <Key className="w-3.5 h-3.5 text-slate-500" />
+            <span className="text-[11px] text-slate-500 font-medium">Key:</span>
             <select
               value={selectedKeyId}
               onChange={(e) => {
@@ -236,66 +240,66 @@ export default function VideoConfModule({ connectedNode, onBack }) {
                 setSelectedKeyId(kid);
                 sessionStorage.setItem('selectedKeyId', kid);
               }}
-              className="bg-transparent text-cyan-300 font-bold text-xs focus:outline-none cursor-pointer"
+              className="bg-transparent text-slate-900 font-semibold text-xs focus:outline-none cursor-pointer"
             >
               {keys.length > 0 ? (
                 keys.map((k) => (
-                  <option key={k.id} value={k.id} className="bg-slate-900 text-slate-200">
-                    Key #{k.id} ({k.bit_length}b)
+                  <option key={k.id} value={k.id}>
+                    Key #{k.id} ({k.bit_length || k.length || 256}b)
                   </option>
                 ))
               ) : (
-                <option value={1} className="bg-slate-900 text-slate-200">Key #1 (256b)</option>
+                <option value={1}>Key #1 (256b)</option>
               )}
             </select>
           </div>
 
-          <button 
+          <button
             onClick={() => setShowNetworkModal(!showNetworkModal)}
-            className="px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Wifi className={`w-3.5 h-3.5 ${callStatus.status === 'connected' ? 'text-emerald-400' : 'text-slate-400'}`} />
+            <Wifi className={`w-3.5 h-3.5 ${callStatus.status === 'connected' ? 'text-emerald-600' : 'text-slate-500'}`} />
             <span>LAN Call Setup</span>
           </button>
 
-          <span className="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-mono border border-indigo-500/30 font-bold flex items-center gap-1">
-            <Lock className="w-3.5 h-3.5 text-emerald-400" />
-            {callStatus.encrypted ? `AES-256-GCM (KEY #${callStatus.key_id || selectedKeyId})` : `QKD READY (KEY #${selectedKeyId})`}
+          <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-mono border border-emerald-200/80 font-medium flex items-center gap-1">
+            <Lock className="w-3 h-3 text-emerald-600" />
+            {callStatus.encrypted ? `AES-256-GCM (Key #${callStatus.key_id || selectedKeyId})` : `QKD Ready (Key #${selectedKeyId})`}
           </span>
         </div>
       </div>
 
       {/* Network Setup Dropdown / Modal */}
       {showNetworkModal && (
-        <div className="bg-slate-900 border-b border-slate-800 p-4 px-6 flex flex-col sm:flex-row items-center justify-between gap-4 animate-fadeIn flex-shrink-0">
+        <div className="bg-white border-b border-slate-200 p-4 px-6 flex flex-col sm:flex-row items-center justify-between gap-4 flex-shrink-0">
           <div className="flex items-center gap-3 flex-1 flex-wrap w-full sm:w-auto">
             <button
               type="button"
               onClick={() => startCall('/call/host', { key_id: Number(selectedKeyId) })}
               disabled={isInCall}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-lg"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Phone className="w-3.5 h-3.5" /> Host P2P Call (Key #{selectedKeyId})
             </button>
 
-            <form 
+            <form
               onSubmit={(e) => {
                 e.preventDefault();
                 startCall('/call/join', { host: hostAddress.trim(), key_id: Number(selectedKeyId) });
               }}
               className="flex items-center gap-2 flex-1 max-w-md"
             >
-              <input 
-                type="text" 
+              <input
+                type="text"
                 value={hostAddress}
                 onChange={(e) => setHostAddress(e.target.value)}
                 placeholder="Enter Remote Host IP (e.g. 192.168.43.50)"
-                className="bg-slate-950 border border-slate-700 text-xs text-slate-200 px-3 py-2 rounded-xl flex-1 focus:outline-none focus:border-indigo-500 font-mono"
+                className="bg-slate-50 border border-slate-200 text-xs text-slate-900 px-3 py-2 rounded-xl flex-1 focus:outline-none focus:border-slate-400 font-mono"
               />
-              <button 
+              <button
                 type="submit"
                 disabled={isInCall || !hostAddress.trim()}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 Join
               </button>
@@ -305,34 +309,34 @@ export default function VideoConfModule({ connectedNode, onBack }) {
               <button
                 type="button"
                 onClick={() => setHostAddress(targetNodeIp)}
-                className="text-[11px] text-indigo-400 hover:text-indigo-300 underline font-mono cursor-pointer"
+                className="text-[11px] text-slate-600 hover:text-slate-900 underline font-mono cursor-pointer"
               >
                 Use {targetNodeName} IP ({targetNodeIp})
               </button>
             )}
           </div>
 
-          <div className="text-[11px] text-slate-400 font-mono flex items-center gap-3">
-            <span>Your IP: <strong className="text-indigo-300">{localAddresses.join(', ') || 'localhost'}</strong></span>
+          <div className="text-[11px] text-slate-500 font-mono flex items-center gap-3">
+            <span>Your IP: <strong className="text-slate-900">{localAddresses.join(', ') || 'localhost'}</strong></span>
           </div>
         </div>
       )}
 
       {(actionError || callStatus.error) && (
-        <div className="flex items-center gap-2 border-b border-red-900/50 bg-red-950/40 px-6 py-2 text-xs text-red-200 flex-shrink-0">
+        <div className="flex items-center gap-2 border-b border-rose-200 bg-rose-50 px-6 py-2 text-xs text-rose-700 flex-shrink-0">
           <AlertCircle className="h-4 w-4 shrink-0" /> {actionError || callStatus.error}
         </div>
       )}
 
-      {/* Main Google Meet Video Canvas */}
+      {/* Main Video Canvas */}
       <div className="flex-1 flex overflow-hidden min-h-0">
         {/* Stage Video Section */}
-        <div className="flex-1 p-4 flex flex-col bg-slate-950 overflow-hidden min-h-0 justify-between">
-          
-          {/* Main Stage Video Canvas Container */}
-          <div 
-            ref={stageRef} 
-            className="relative flex-1 w-full min-h-0 rounded-3xl overflow-hidden bg-slate-900/90 border border-slate-800 shadow-2xl flex items-center justify-center"
+        <div className="flex-1 p-4 flex flex-col bg-slate-100/70 overflow-hidden min-h-0 justify-between">
+
+          {/* Main Stage Video Canvas Container (kept dark for natural camera contrast) */}
+          <div
+            ref={stageRef}
+            className="relative flex-1 w-full min-h-0 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-sm flex items-center justify-center"
           >
             {(() => {
               const isRemoteConnected = callStatus.status === 'connected';
@@ -609,85 +613,85 @@ export default function VideoConfModule({ connectedNode, onBack }) {
             })()}
           </div>
 
-          {/* Floating Google Meet Bottom Control Pill Bar */}
-          <div className="mt-3 bg-slate-900/90 border border-slate-800 backdrop-blur-xl rounded-2xl p-2.5 flex items-center justify-between shadow-2xl max-w-2xl mx-auto w-full px-6 flex-shrink-0">
-            <div className="flex items-center gap-2.5">
-              <button 
+          {/* Floating Bottom Control Pill Bar */}
+          <div className="mt-3 bg-white border border-slate-200/90 rounded-2xl p-2 flex items-center justify-between shadow-sm max-w-2xl mx-auto w-full px-5 flex-shrink-0">
+            <div className="flex items-center gap-2">
+              <button
                 onClick={() => setMicActive(!micActive)}
-                className={`p-3 rounded-full text-xs font-bold transition-all shadow-md cursor-pointer ${
-                  micActive ? 'bg-slate-800 hover:bg-slate-700 text-slate-200' : 'bg-red-600 text-white'
+                className={`p-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  micActive ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-rose-600 text-white'
                 }`}
                 title={micActive ? 'Mute Microphone' : 'Unmute Microphone'}
               >
-                {micActive ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+                {micActive ? <Mic className="w-4.5 h-4.5" /> : <MicOff className="w-4.5 h-4.5" />}
               </button>
 
-              <button 
+              <button
                 onClick={() => setCamActive(!camActive)}
-                className={`p-3 rounded-full text-xs font-bold transition-all shadow-md cursor-pointer ${
-                  camActive ? 'bg-slate-800 hover:bg-slate-700 text-slate-200' : 'bg-red-600 text-white'
+                className={`p-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  camActive ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-rose-600 text-white'
                 }`}
                 title={camActive ? 'Stop Video' : 'Start Video'}
               >
-                {camActive ? <VideoIcon className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
+                {camActive ? <VideoIcon className="w-4.5 h-4.5" /> : <VideoOff className="w-4.5 h-4.5" />}
               </button>
 
-              <button 
+              <button
                 onClick={() => setRaisedHand(!raisedHand)}
-                className={`p-3 rounded-full text-xs font-bold transition-all shadow-md cursor-pointer ${
-                  raisedHand ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                className={`p-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  raisedHand ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                 }`}
                 title="Raise Hand"
               >
-                <Hand className="w-5 h-5" />
+                <Hand className="w-4.5 h-4.5" />
               </button>
 
-              <button 
+              <button
                 onClick={() => setGridMode(!gridMode)}
-                className={`p-3 rounded-full text-xs font-bold transition-all shadow-md cursor-pointer ${
-                  gridMode ? 'bg-indigo-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                className={`p-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  gridMode ? 'bg-slate-900 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                 }`}
                 title="Toggle Grid View"
               >
-                <Grid className="w-5 h-5" />
+                <Grid className="w-4.5 h-4.5" />
               </button>
 
               {/* Fit vs Fill / Zoom Toggle */}
-              <button 
+              <button
                 onClick={() => setFitMode(fitMode === 'contain' ? 'cover' : 'contain')}
-                className={`p-3 rounded-full text-xs font-bold transition-all shadow-md cursor-pointer ${
-                  fitMode === 'contain' 
-                    ? 'bg-slate-800 hover:bg-slate-700 text-indigo-400 border border-indigo-500/30' 
-                    : 'bg-indigo-600 text-white'
+                className={`p-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  fitMode === 'contain'
+                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    : 'bg-slate-900 text-white'
                 }`}
                 title={fitMode === 'contain' ? 'Current: Full View (Fit - not cropped). Click to Fill/Zoom' : 'Current: Fill/Zoom. Click for Full View (Fit)'}
               >
-                {fitMode === 'contain' ? <Shrink className="w-5 h-5" /> : <Expand className="w-5 h-5" />}
+                {fitMode === 'contain' ? <Shrink className="w-4.5 h-4.5" /> : <Expand className="w-4.5 h-4.5" />}
               </button>
 
               {/* Reset PiP Position Button */}
               {callStatus.status === 'connected' && !gridMode && (
-                <button 
+                <button
                   onClick={() => snapCorner('top-right')}
-                  className="p-3 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-full text-xs font-bold transition-all shadow-md cursor-pointer"
+                  className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full text-xs font-medium transition-colors cursor-pointer"
                   title="Reset Small Window Position to Top-Right"
                 >
-                  <RotateCcw className="w-5 h-5" />
+                  <RotateCcw className="w-4.5 h-4.5" />
                 </button>
               )}
 
-              <button 
+              <button
                 onClick={() => setShowNetworkModal(!showNetworkModal)}
-                className="p-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-full text-xs font-bold transition-all shadow-md cursor-pointer"
+                className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full text-xs font-medium transition-colors cursor-pointer"
                 title="P2P Network Setup"
               >
-                <Wifi className="w-5 h-5 text-indigo-400" />
+                <Wifi className="w-4.5 h-4.5" />
               </button>
             </div>
 
-            <button 
+            <button
               onClick={endCall}
-              className="px-6 py-3 bg-red-600 hover:bg-red-500 text-white rounded-full font-bold text-xs flex items-center gap-2 shadow-lg shadow-red-600/30 cursor-pointer"
+              className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full font-medium text-xs flex items-center gap-2 transition-colors cursor-pointer"
             >
               <PhoneOff className="w-4 h-4" />
               <span>Leave Call</span>
@@ -695,35 +699,35 @@ export default function VideoConfModule({ connectedNode, onBack }) {
           </div>
         </div>
 
-        {/* Right Google Meet Chat & Participants Panel */}
-        <div className="w-80 bg-slate-900 border-l border-slate-800 flex flex-col justify-between">
-          <div className="p-4 border-b border-slate-800 font-bold text-slate-200 text-xs flex items-center justify-between bg-slate-950">
-            <span className="flex items-center gap-1.5"><MessageSquare className="w-4 h-4 text-indigo-400" /> Meeting Chat</span>
-            <span className="text-[10px] text-slate-400 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-full font-mono font-bold">Local only</span>
+        {/* Right Meeting Chat Panel */}
+        <div className="w-80 bg-white border-l border-slate-200/80 flex flex-col justify-between">
+          <div className="p-4 border-b border-slate-200/80 font-semibold text-slate-900 text-xs flex items-center justify-between">
+            <span className="flex items-center gap-1.5"><MessageSquare className="w-4 h-4 text-slate-500" /> Meeting Chat</span>
+            <span className="text-[10px] text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-mono">Local only</span>
           </div>
 
-          <div className="flex-1 p-4 overflow-y-auto space-y-3">
+          <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/50">
             {messages.map((m) => (
-              <div key={m.id} className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+              <div key={m.id} className="p-3 rounded-xl bg-white border border-slate-200/90 space-y-1">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-slate-200">{m.sender}</span>
-                  <span className="text-slate-500">{m.time}</span>
+                  <span className="font-semibold text-slate-900">{m.sender}</span>
+                  <span className="text-slate-400">{m.time}</span>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">{m.text}</p>
+                <p className="text-xs text-slate-600 leading-relaxed">{m.text}</p>
               </div>
             ))}
           </div>
 
-          <form onSubmit={handleSend} className="p-4 border-t border-slate-800 bg-slate-950">
-            <div className="border border-slate-800 rounded-2xl p-2 flex items-center justify-between bg-slate-900">
-              <input 
-                type="text" 
+          <form onSubmit={handleSend} className="p-4 border-t border-slate-200/80 bg-white">
+            <div className="border border-slate-200 focus-within:border-slate-400 rounded-xl p-1.5 flex items-center justify-between bg-slate-50 focus-within:bg-white transition-colors">
+              <input
+                type="text"
                 value={inputMsg}
                 onChange={(e) => setInputMsg(e.target.value)}
                 placeholder="Send message to call"
-                className="w-full text-xs text-slate-200 focus:outline-none bg-transparent px-2 placeholder:text-slate-500"
+                className="w-full text-xs text-slate-900 focus:outline-none bg-transparent px-2.5 placeholder:text-slate-400"
               />
-              <button type="submit" className="p-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl cursor-pointer">
+              <button type="submit" className="p-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg cursor-pointer transition-colors">
                 <MessageSquare className="w-3.5 h-3.5" />
               </button>
             </div>

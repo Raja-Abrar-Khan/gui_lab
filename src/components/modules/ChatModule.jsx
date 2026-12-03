@@ -193,47 +193,50 @@ export default function ChatModule({ connectedNode, onBack }) {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-slate-950 text-slate-100 font-sans">
+    <div className="w-full h-full flex flex-col bg-slate-50 text-slate-900 font-sans">
       {/* Breadcrumb Header */}
       <BreadcrumbHeader onBack={onBack} title="Quantum Nodes Chat & Messaging" />
 
-      {/* Main Slack-style Layout */}
+      {/* Main Layout */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Quantum Channels Sidebar */}
-        <div className="w-64 bg-slate-950 border-r border-slate-800 p-4 space-y-4 flex flex-col">
+        {/* Left Channels Sidebar */}
+        <div className="w-64 bg-white border-r border-slate-200/80 p-4 space-y-4 flex flex-col">
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Quantum Nodes Channels</span>
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-2.5 px-1">Node Channels</span>
             <div className="space-y-1">
-              {quantumNodes.map((node) => (
-                <button
-                  key={node.id}
-                  onClick={() => setActiveNode(node)}
-                  className={`w-full flex items-center justify-between p-2.5 rounded-xl text-xs font-bold transition-all ${
-                    activeNode.id === node.id 
-                      ? 'bg-indigo-600/30 border border-indigo-500/50 text-indigo-300' 
-                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 truncate">
-                    <Hash className="w-4 h-4 text-indigo-400" />
-                    <span>{node.id}</span>
-                  </div>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                </button>
-              ))}
+              {quantumNodes.map((node) => {
+                const isActive = activeNode.id === node.id;
+                return (
+                  <button
+                    key={node.id}
+                    onClick={() => setActiveNode(node)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 truncate">
+                      <Hash className={`w-3.5 h-3.5 ${isActive ? 'text-slate-300' : 'text-slate-400'}`} />
+                      <span>{node.id}</span>
+                    </div>
+                    <span className={`w-2 h-2 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-emerald-500'}`} />
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* QKD Key Selection Sidebar Box */}
-          <div className="mt-auto p-3 bg-slate-900/90 border border-indigo-500/30 rounded-xl">
-            <div className="flex items-center gap-2 text-indigo-400 text-xs font-bold mb-2">
-              <Key className="w-4 h-4" />
+          <div className="mt-auto p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl">
+            <div className="flex items-center gap-2 text-slate-700 text-xs font-semibold mb-2">
+              <Key className="w-3.5 h-3.5 text-slate-500" />
               <span>Active QKD Key</span>
             </div>
             <select
               value={selectedKeyId}
               onChange={(e) => setSelectedKeyId(Number(e.target.value))}
-              className="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-500 font-mono"
+              className="w-full bg-white border border-slate-200 text-slate-900 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-slate-400 font-mono"
             >
               {qkdKeys.length > 0 ? (
                 qkdKeys.map((k) => (
@@ -245,58 +248,61 @@ export default function ChatModule({ connectedNode, onBack }) {
                 <option value={1}>Key #1 (Default BB84)</option>
               )}
             </select>
-            <div className="mt-2 text-[10px] text-slate-400 flex items-center justify-between font-mono">
-              <span>Status:</span>
-              <span className="text-emerald-400">ACTIVE (AES-256)</span>
+            <div className="mt-2 text-[11px] text-slate-500 flex items-center justify-between font-mono">
+              <span>Cipher:</span>
+              <span className="text-emerald-700 font-semibold">AES-256-CBC</span>
             </div>
           </div>
         </div>
 
         {/* Middle Main Chat Panel */}
-        <div className="flex-1 flex flex-col border-r border-slate-800 bg-slate-900/50">
+        <div className="flex-1 flex flex-col bg-slate-50">
           {/* Top Channel Header */}
-          <div className="h-14 border-b border-slate-800 px-6 flex items-center justify-between flex-shrink-0 bg-slate-950">
-            <div className="flex items-center gap-3 font-bold text-slate-100 text-base">
-              <span className="flex items-center gap-1.5 text-indigo-400">
-                <Server className="w-4 h-4" /> {activeNode.channel}
+          <div className="h-14 border-b border-slate-200/80 px-6 flex items-center justify-between flex-shrink-0 bg-white">
+            <div className="flex items-center gap-3 font-semibold text-slate-900 text-sm">
+              <span className="flex items-center gap-1.5 text-slate-900">
+                <Server className="w-4 h-4 text-slate-500" /> {activeNode.channel}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> CONNECTED: {activeNode.name} ({activeNode.ip})
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-mono flex items-center gap-1 font-medium">
+                <CheckCircle2 className="w-3 h-3" /> {activeNode.name} ({activeNode.ip})
               </span>
             </div>
 
             {/* QKD Status Pill */}
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 px-3 py-1 bg-indigo-950/60 border border-indigo-500/40 rounded-full text-xs font-mono text-indigo-300">
-                <Lock className="w-3.5 h-3.5 text-indigo-400" />
-                <span>QKD Key #{selectedKeyId} Active</span>
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-1.5 px-3 py-1 bg-slate-100 border border-slate-200/80 rounded-full text-xs font-mono text-slate-700">
+                <Lock className="w-3.5 h-3.5 text-slate-500" />
+                <span>Key #{selectedKeyId}</span>
               </div>
-              <span className={`w-2.5 h-2.5 rounded-full ${backendOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-500'}`} title={backendOnline ? "QKMS Backend Online" : "Backend Offline"} />
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${backendOnline ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                title={backendOnline ? 'QKMS Backend Online' : 'Backend Offline'}
+              />
             </div>
           </div>
 
           {/* Messages Feed */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          <div className="flex-1 overflow-y-auto p-6 space-y-5">
             {messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-slate-500 text-xs">
-                <Lock className="w-8 h-8 text-slate-600 mb-2 animate-bounce" />
-                <p>No messages yet in {activeNode.channel}.</p>
-                <p className="text-[11px] text-slate-600">Send a message to encrypt it with QKD Key #{selectedKeyId}!</p>
+              <div className="h-full flex flex-col items-center justify-center text-slate-400 text-xs">
+                <Lock className="w-7 h-7 text-slate-300 mb-2" />
+                <p className="text-slate-600 font-medium">No messages yet in {activeNode.channel}</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Send a message to encrypt it with QKD Key #{selectedKeyId}</p>
               </div>
             ) : (
               messages.map((msg) => (
-                <div key={msg.id} className="flex gap-4 group">
-                  <img 
-                    src={msg.avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80"} 
+                <div key={msg.id} className="flex gap-3.5 group">
+                  <img
+                    src={msg.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80'}
                     alt={msg.sender}
-                    className="w-10 h-10 rounded-xl object-cover flex-shrink-0 mt-0.5 border border-slate-700"
+                    className="w-9 h-9 rounded-xl object-cover flex-shrink-0 mt-0.5 border border-slate-200"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-bold text-slate-100 text-sm">{msg.sender}</span>
+                      <span className="font-semibold text-slate-900 text-xs">{msg.sender}</span>
                       {msg.badge && (
-                        <span className="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/30 font-mono flex items-center gap-1">
-                          <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                        <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/80 font-mono flex items-center gap-1">
+                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
                           {msg.badge}
                         </span>
                       )}
@@ -304,7 +310,7 @@ export default function ChatModule({ connectedNode, onBack }) {
                     </div>
 
                     {/* Decrypted Plaintext message */}
-                    <p className="text-sm text-slate-200 leading-relaxed mb-2 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80">
+                    <p className="text-sm text-slate-800 leading-relaxed mb-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/90 shadow-xs">
                       {msg.text}
                     </p>
 
@@ -313,39 +319,39 @@ export default function ChatModule({ connectedNode, onBack }) {
                       <div className="mb-2">
                         <button
                           onClick={() => toggleTelemetry(msg.id)}
-                          className="text-[11px] font-mono text-indigo-400 hover:text-indigo-300 flex items-center gap-1.5 transition-colors"
+                          className="text-[11px] font-mono text-slate-500 hover:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           {expandedTelemetry[msg.id] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                          <span>{expandedTelemetry[msg.id] ? "Hide Quantum Ciphertext" : "View Quantum Ciphertext & Telemetry"}</span>
+                          <span>{expandedTelemetry[msg.id] ? 'Hide Ciphertext & Telemetry' : 'View Ciphertext & Telemetry'}</span>
                         </button>
 
                         {expandedTelemetry[msg.id] && (
-                          <div className="mt-2 p-3 bg-slate-950/90 border border-indigo-500/30 rounded-xl font-mono text-[11px] text-slate-300 space-y-1.5 animate-in fade-in duration-200">
-                            <div className="flex justify-between items-center text-slate-400 border-b border-slate-800 pb-1">
+                          <div className="mt-2 p-3 bg-white border border-slate-200 rounded-xl font-mono text-[11px] text-slate-700 space-y-1.5 shadow-xs">
+                            <div className="flex justify-between items-center text-slate-500 border-b border-slate-100 pb-1">
                               <span>ENCRYPTION: AES-256-CBC</span>
-                              <span className="text-emerald-400">QKD KEY #{msg.key_id}</span>
+                              <span className="text-emerald-700 font-semibold">QKD KEY #{msg.key_id}</span>
                             </div>
                             <div>
-                              <span className="text-slate-500">IV (16 bytes): </span>
-                              <span className="text-amber-400 break-all">{msg.iv_hex}</span>
+                              <span className="text-slate-400">IV (16 bytes): </span>
+                              <span className="text-slate-800 break-all">{msg.iv_hex}</span>
                             </div>
                             <div>
-                              <span className="text-slate-500">Ciphertext: </span>
-                              <span className="text-indigo-300 break-all">{msg.ciphertext_hex}</span>
+                              <span className="text-slate-400">Ciphertext: </span>
+                              <span className="text-slate-600 break-all">{msg.ciphertext_hex}</span>
                             </div>
 
                             {/* Verify Decryption Button */}
-                            <div className="pt-2 flex items-center justify-between border-t border-slate-800">
+                            <div className="pt-2 flex items-center justify-between border-t border-slate-100">
                               <button
                                 onClick={() => handleVerifyDecryption(msg.id, msg.key_id, msg.iv_hex, msg.ciphertext_hex)}
-                                className="px-2.5 py-1 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/50 rounded text-[10px] text-indigo-300 flex items-center gap-1 transition-colors"
+                                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg text-[11px] text-slate-700 font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                               >
                                 <Terminal className="w-3 h-3" />
                                 <span>Verify Peer Decryption (Bob QKMS)</span>
                               </button>
 
                               {verificationResult[msg.id] && (
-                                <span className={`text-[10px] ${verificationResult[msg.id].status === 'SUCCESS' ? 'text-emerald-400' : 'text-red-400'} flex items-center gap-1`}>
+                                <span className={`text-[11px] font-medium ${verificationResult[msg.id].status === 'SUCCESS' ? 'text-emerald-700' : 'text-rose-600'} flex items-center gap-1`}>
                                   <CheckCircle2 className="w-3 h-3" />
                                   {verificationResult[msg.id].status === 'SUCCESS' ? 'Verified Match' : 'Decrypt Failed'}
                                 </span>
@@ -358,11 +364,11 @@ export default function ChatModule({ connectedNode, onBack }) {
 
                     {/* Reactions Pill */}
                     {msg.reactions && (
-                      <div className="flex items-center gap-1.5 mb-2">
+                      <div className="flex items-center gap-1.5 mb-1">
                         {msg.reactions.map((r, i) => (
-                          <button key={i} className="px-2 py-0.5 bg-slate-800/80 border border-slate-700/80 text-slate-300 rounded-full text-[11px] font-mono">
+                          <span key={i} className="px-2 py-0.5 bg-white border border-slate-200 text-slate-600 rounded-full text-[11px]">
                             {r}
-                          </button>
+                          </span>
                         ))}
                       </div>
                     )}
@@ -374,25 +380,25 @@ export default function ChatModule({ connectedNode, onBack }) {
           </div>
 
           {/* Message Input Box */}
-          <div className="p-4 border-t border-slate-800 bg-slate-950/60">
-            <form onSubmit={handleSend} className="border border-slate-800 focus-within:border-indigo-500/60 rounded-2xl p-2 bg-slate-900 transition-colors">
-              <input 
-                type="text" 
+          <div className="p-4 border-t border-slate-200/80 bg-white">
+            <form onSubmit={handleSend} className="border border-slate-200 focus-within:border-slate-400 rounded-xl p-2 bg-slate-50 focus-within:bg-white transition-colors">
+              <input
+                type="text"
                 value={inputMsg}
                 onChange={(e) => setInputMsg(e.target.value)}
-                placeholder={`Type message to encrypt with QKD Key #${selectedKeyId} and send to ${activeNode.name}...`}
-                className="w-full px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none bg-transparent"
+                placeholder={`Message ${activeNode.name} (encrypted with Key #${selectedKeyId})...`}
+                className="w-full px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent"
                 disabled={sending}
               />
-              <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 px-2 text-slate-400">
-                <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 px-2 text-slate-500">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Secured via QKMS Key #{selectedKeyId}</span>
                 </div>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={sending || !inputMsg.trim()}
-                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-600 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors"
+                  className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {sending ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
                   <span>Send</span>
@@ -402,54 +408,61 @@ export default function ChatModule({ connectedNode, onBack }) {
           </div>
         </div>
 
-        {/* Right Thread Side Panel */}
-        <div className="w-80 flex flex-col bg-slate-900/80 border-l border-slate-800">
-          <div className="h-14 border-b border-slate-800 px-4 flex items-center justify-between">
-            <h3 className="font-bold text-slate-100 text-sm flex items-center gap-1.5">
-              <Activity className="w-4 h-4 text-indigo-400" />
+        {/* Right Telemetry Side Panel */}
+        <div className="w-80 flex flex-col bg-white border-l border-slate-200/80">
+          <div className="h-14 border-b border-slate-200/80 px-4 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-900 text-xs flex items-center gap-1.5">
+              <Activity className="w-4 h-4 text-slate-500" />
               <span>QKD Peer Telemetry</span>
             </h3>
-            <button onClick={fetchQkdKeys} className="p-1 hover:text-slate-200 text-slate-400" title="Refresh Keys">
+            <button onClick={fetchQkdKeys} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-slate-900 transition-colors cursor-pointer" title="Refresh Keys">
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="p-4 border-b border-slate-800">
-            <span className="text-xs text-slate-400 font-medium">Available QKMS Keys ({qkdKeys.length})</span>
+          <div className="px-4 py-3 border-b border-slate-100">
+            <span className="text-xs text-slate-500 font-medium">Available QKMS Keys ({qkdKeys.length})</span>
           </div>
 
           {/* List of Keys in Side Panel */}
           <div className="flex-1 p-3 space-y-2 overflow-y-auto font-mono text-xs">
-            {qkdKeys.slice(0, 8).map((k) => (
-              <div
-                key={k.id}
-                onClick={() => setSelectedKeyId(k.id)}
-                className={`p-2.5 rounded-xl border cursor-pointer transition-all ${
-                  selectedKeyId === k.id
-                    ? 'bg-indigo-600/20 border-indigo-500 text-indigo-200'
-                    : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-bold text-slate-200">Key ID #{k.id}</span>
-                  <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 text-[10px] rounded border border-emerald-500/30">
-                    {k.status}
-                  </span>
+            {qkdKeys.slice(0, 8).map((k) => {
+              const isSelected = selectedKeyId === k.id;
+              return (
+                <div
+                  key={k.id}
+                  onClick={() => setSelectedKeyId(k.id)}
+                  className={`p-3 rounded-xl border cursor-pointer transition-all ${
+                    isSelected
+                      ? 'bg-slate-900 border-slate-900 text-white'
+                      : 'bg-slate-50 border-slate-200/80 text-slate-700 hover:border-slate-300 hover:bg-white'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className={`font-semibold ${isSelected ? 'text-white' : 'text-slate-900'}`}>Key ID #{k.id}</span>
+                    <span className={`px-1.5 py-0.5 text-[10px] rounded font-medium ${
+                      isSelected
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                    }`}>
+                      {k.status}
+                    </span>
+                  </div>
+                  <div className={`text-[10px] flex justify-between ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
+                    <span>{k.protocol} ({k.length} bits)</span>
+                    <span>{k.owner}</span>
+                  </div>
+                  <div className={`text-[10px] truncate mt-1 ${isSelected ? 'text-slate-400' : 'text-slate-400'}`}>
+                    Bits: {k.preview}
+                  </div>
                 </div>
-                <div className="text-[10px] text-slate-500 flex justify-between">
-                  <span>{k.protocol} ({k.length} bits)</span>
-                  <span>{k.owner}</span>
-                </div>
-                <div className="text-[9px] text-slate-600 truncate mt-1">
-                  Bits: {k.preview}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* QKD Security Guarantee Footer */}
-          <div className="p-3 border-t border-slate-800 bg-slate-950 text-[11px] text-slate-400 flex items-center gap-2">
-            <Lock className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+          <div className="p-3.5 border-t border-slate-200/80 bg-slate-50 text-[11px] text-slate-500 flex items-center gap-2">
+            <Lock className="w-4 h-4 text-emerald-600 flex-shrink-0" />
             <span>Zero raw key bits sent over wire. Synchronized via Key IDs only.</span>
           </div>
         </div>

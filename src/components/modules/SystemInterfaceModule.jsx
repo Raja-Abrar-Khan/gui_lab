@@ -264,37 +264,51 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-slate-950 text-slate-100 font-sans overflow-hidden">
+    <div className="w-full h-full flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
       {/* Breadcrumb Header */}
       <BreadcrumbHeader onBack={onBack} title="System Interface — Quantum Simulation Workflow" />
 
       {/* Stepper Progress Bar */}
-      <div className="bg-slate-900 border-b border-slate-800 px-8 py-3 flex items-center justify-between text-xs">
-        <div className={`flex items-center gap-2 font-bold cursor-pointer ${step >= 1 ? 'text-indigo-400' : 'text-slate-500'}`} onClick={() => setStep(1)}>
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center ${step === 1 ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'}`}>1</span>
-          <span>1. Select User / Node</span>
-        </div>
-
-        <span className="text-slate-700">→</span>
-
-        <div className={`flex items-center gap-2 font-bold cursor-pointer ${step >= 2 ? 'text-indigo-400' : 'text-slate-500'}`} onClick={() => selectedUser && setStep(2)}>
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center ${step === 2 ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'}`}>2</span>
-          <span>2. Simulation Tool</span>
-        </div>
-
-        <span className="text-slate-700">→</span>
-
-        <div className={`flex items-center gap-2 font-bold cursor-pointer ${step >= 3 ? 'text-indigo-400' : 'text-slate-500'}`} onClick={() => selectedTool && setStep(3)}>
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center ${step === 3 ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'}`}>3</span>
-          <span>3. Select Protocol</span>
-        </div>
-
-        <span className="text-slate-700">→</span>
-
-        <div className={`flex items-center gap-2 font-bold cursor-pointer ${step >= 4 ? 'text-indigo-400' : 'text-slate-500'}`} onClick={() => selectedProtocol && setStep(4)}>
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center ${step === 4 ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'}`}>4</span>
-          <span>4. Config & Key Exchange</span>
-        </div>
+      <div className="bg-white border-b border-slate-200/80 px-8 py-3 flex items-center justify-between text-xs overflow-x-auto">
+        {[
+          { num: 1, label: '1. Select Node', clickable: true },
+          { num: 2, label: '2. Simulation Tool', clickable: !!selectedUser },
+          { num: 3, label: '3. Select Protocol', clickable: !!selectedTool },
+          { num: 4, label: '4. Config & Key Exchange', clickable: !!selectedProtocol },
+        ].map((item, idx) => {
+          const isCurrent = step === item.num;
+          const isCompleted = step > item.num;
+          return (
+            <div key={item.num} className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={!item.clickable}
+                onClick={() => item.clickable && setStep(item.num)}
+                className={`flex items-center gap-2 font-medium transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                  isCurrent
+                    ? 'text-slate-900 font-semibold'
+                    : isCompleted
+                    ? 'text-slate-700 hover:text-slate-900'
+                    : 'text-slate-400'
+                }`}
+              >
+                <span
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold transition-colors ${
+                    isCurrent
+                      ? 'bg-slate-900 text-white'
+                      : isCompleted
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  {item.num}
+                </span>
+                <span className="whitespace-nowrap">{item.label}</span>
+              </button>
+              {idx < 3 && <span className="text-slate-300 mx-2">→</span>}
+            </div>
+          );
+        })}
       </div>
 
       {/* Main Content Workspace */}
@@ -304,64 +318,84 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
           <div className="space-y-6 max-w-5xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-                  <Users className="w-5 h-5 text-indigo-400" /> Select Remote User / Node
+                <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                  <Users className="w-5 h-5 text-slate-700" /> Select Remote Node
                 </h2>
-                <p className="text-xs text-slate-400 mt-1">
-                  Select an active institute node. Hover over any IP to edit it to your teammate's actual Hotspot/LAN address.
+                <p className="text-xs text-slate-500 mt-1">
+                  Choose a peer node. Hover over an IP address to edit it for your LAN or hotspot setup.
                 </p>
               </div>
 
               {/* Live Quantum Health Status Indicator */}
-              <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs font-mono self-start sm:self-auto shadow-md">
-                <span className={`w-2.5 h-2.5 rounded-full ${quantumHealth.status === 'ONLINE' ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`} />
-                <span className="text-slate-300 font-bold">SimulaQron BB84:</span>
-                <span className={`font-bold ${quantumHealth.status === 'ONLINE' ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {quantumHealth.status === 'ONLINE' ? 'OPERATIONAL' : 'OFFLINE'}
+              <div className="flex items-center gap-2 bg-white border border-slate-200 px-3.5 py-1.5 rounded-full text-xs self-start sm:self-auto">
+                <span className={`w-2 h-2 rounded-full ${quantumHealth.status === 'ONLINE' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                <span className="text-slate-600 font-medium">SimulaQron BB84:</span>
+                <span className={`font-semibold ${quantumHealth.status === 'ONLINE' ? 'text-emerald-700' : 'text-rose-600'}`}>
+                  {quantumHealth.status === 'ONLINE' ? 'Operational' : 'Offline'}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-6">
-              {nodes.map((user) => (
-                <div
-                  key={user.id}
-                  onClick={() => {
-                    setSelectedUser(user);
-                    if (onNodeSelect) onNodeSelect(user);
-                    setStep(2);
-                  }}
-                  className={`p-6 rounded-3xl border transition-all cursor-pointer flex flex-col justify-between h-52 relative group ${
-                    selectedUser?.id === user.id 
-                      ? 'bg-indigo-600/20 border-indigo-500 shadow-xl shadow-indigo-600/20' 
-                      : 'bg-slate-900/80 border-slate-800 hover:border-indigo-500/50 hover:bg-slate-900'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-2xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold">
-                      <Server className="w-5 h-5" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {nodes.map((user) => {
+                const isSelected = selectedUser?.id === user.id;
+                return (
+                  <div
+                    key={user.id}
+                    onClick={() => {
+                      setSelectedUser(user);
+                      if (onNodeSelect) onNodeSelect(user);
+                      setStep(2);
+                    }}
+                    className={`p-5 rounded-2xl border transition-all duration-150 cursor-pointer flex flex-col justify-between h-44 relative group ${
+                      isSelected
+                        ? 'bg-white border-slate-900 ring-1 ring-slate-900/10 shadow-sm'
+                        : 'bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                        isSelected ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
+                      }`}>
+                        <Server className="w-5 h-5" />
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-medium">
+                        {user.status} ({user.latency})
+                      </span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
-                      {user.status} ({user.latency})
-                    </span>
-                  </div>
 
-                  <div>
-                    <h3 className="font-bold text-slate-100 text-base group-hover:text-indigo-300 transition-colors">{user.name}</h3>
-                    
-                    {/* Inline Editable IP Address */}
-                    {editingNodeId === user.id ? (
-                      <div className="flex items-center gap-1.5 mt-1.5" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="text"
-                          value={editedIp}
-                          onChange={(e) => setEditedIp(e.target.value)}
-                          placeholder="e.g. 192.168.43.42"
-                          className="bg-slate-950 border border-indigo-500 text-xs text-indigo-300 px-2 py-0.5 rounded-lg font-mono w-32 focus:outline-none"
-                          autoFocus
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
+                    <div>
+                      <h3 className="font-semibold text-slate-900 text-sm">{user.name}</h3>
+
+                      {/* Inline Editable IP Address */}
+                      {editingNodeId === user.id ? (
+                        <div className="flex items-center gap-1.5 mt-1.5" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="text"
+                            value={editedIp}
+                            onChange={(e) => setEditedIp(e.target.value)}
+                            placeholder="e.g. 192.168.43.42"
+                            className="bg-slate-50 border border-slate-300 text-xs text-slate-900 px-2 py-1 rounded-lg font-mono w-36 focus:outline-none focus:border-slate-500"
+                            autoFocus
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                const updated = nodes.map(n => n.id === user.id ? { ...n, ip: editedIp.trim() } : n);
+                                setNodes(updated);
+                                localStorage.setItem('quantum_institute_nodes', JSON.stringify(updated));
+                                if (selectedUser?.id === user.id) {
+                                  const updatedUser = { ...selectedUser, ip: editedIp.trim() };
+                                  setSelectedUser(updatedUser);
+                                  if (onNodeSelect) onNodeSelect(updatedUser);
+                                }
+                                setEditingNodeId(null);
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
                               const updated = nodes.map(n => n.id === user.id ? { ...n, ip: editedIp.trim() } : n);
                               setNodes(updated);
                               localStorage.setItem('quantum_institute_nodes', JSON.stringify(updated));
@@ -371,60 +405,45 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
                                 if (onNodeSelect) onNodeSelect(updatedUser);
                               }
                               setEditingNodeId(null);
-                            }
-                          }}
-                        />
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const updated = nodes.map(n => n.id === user.id ? { ...n, ip: editedIp.trim() } : n);
-                            setNodes(updated);
-                            localStorage.setItem('quantum_institute_nodes', JSON.stringify(updated));
-                            if (selectedUser?.id === user.id) {
-                              const updatedUser = { ...selectedUser, ip: editedIp.trim() };
-                              setSelectedUser(updatedUser);
-                              if (onNodeSelect) onNodeSelect(updatedUser);
-                            }
-                            setEditingNodeId(null);
-                          }}
-                          className="p-1 rounded bg-emerald-600/30 text-emerald-300 hover:bg-emerald-500 hover:text-white text-xs font-bold transition-all"
-                          title="Save IP"
-                        >
-                          <Check className="w-3 h-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingNodeId(null);
-                          }}
-                          className="p-1 rounded bg-slate-800 text-slate-400 hover:text-red-400 text-xs font-bold transition-all"
-                          title="Cancel"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <p className="text-xs text-slate-400 font-mono">{user.ip}</p>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingNodeId(user.id);
-                            setEditedIp(user.ip);
-                          }}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-slate-400 hover:text-indigo-400 rounded hover:bg-slate-800/60"
-                          title="Click to edit IP for Teammate Hotspot"
-                        >
-                          <Edit2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    )}
+                            }}
+                            className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
+                            title="Save IP"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingNodeId(null);
+                            }}
+                            className="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:text-rose-600 transition-colors cursor-pointer"
+                            title="Cancel"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <p className="text-xs text-slate-500 font-mono">{user.ip}</p>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingNodeId(user.id);
+                              setEditedIp(user.ip);
+                            }}
+                            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-slate-400 hover:text-slate-700 rounded hover:bg-slate-100 cursor-pointer"
+                            title="Edit IP address"
+                          >
+                            <Edit2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -433,36 +452,41 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
         {step === 2 && (
           <div className="space-y-6 max-w-5xl mx-auto">
             <div>
-              <span className="text-xs text-indigo-400 font-bold uppercase tracking-wider">Connected Target: {selectedUser?.name}</span>
-              <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2 mt-1">
-                <Cpu className="w-5 h-5 text-indigo-400" /> Select Simulator
+              <span className="text-xs text-slate-500 font-medium">Target Node: <strong className="text-slate-900">{selectedUser?.name}</strong></span>
+              <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mt-1">
+                <Cpu className="w-5 h-5 text-slate-700" /> Select Simulator
               </h2>
-              <p className="text-xs text-slate-400 mt-1">Select quantum networking simulation backend tool</p>
+              <p className="text-xs text-slate-500 mt-1">Choose the quantum network simulation backend</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-6">
-              {simTools.map((tool) => (
-                <div
-                  key={tool.id}
-                  onClick={() => {
-                    setSelectedTool(tool);
-                    setStep(3);
-                  }}
-                  className={`p-6 rounded-3xl border transition-all cursor-pointer flex items-center gap-5 ${
-                    selectedTool?.id === tool.id 
-                      ? 'bg-indigo-600/20 border-indigo-500 shadow-xl' 
-                      : 'bg-slate-900/80 border-slate-800 hover:border-indigo-500/50'
-                  }`}
-                >
-                  <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg flex-shrink-0 shadow-lg shadow-indigo-600/30">
-                    {tool.name[0]}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {simTools.map((tool) => {
+                const isSelected = selectedTool?.id === tool.id;
+                return (
+                  <div
+                    key={tool.id}
+                    onClick={() => {
+                      setSelectedTool(tool);
+                      setStep(3);
+                    }}
+                    className={`p-5 rounded-2xl border transition-all duration-150 cursor-pointer flex items-center gap-4 ${
+                      isSelected
+                        ? 'bg-white border-slate-900 ring-1 ring-slate-900/10 shadow-sm'
+                        : 'bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
+                    }`}
+                  >
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-semibold text-base flex-shrink-0 ${
+                      isSelected ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
+                    }`}>
+                      {tool.name[0]}
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-slate-900 text-base">{tool.name}</h3>
+                      <p className="text-xs text-slate-500 mt-1 leading-relaxed">{tool.desc}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-bold text-slate-100 text-lg">{tool.name}</h3>
-                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">{tool.desc}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -471,82 +495,87 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
         {step === 3 && (
           <div className="space-y-6 max-w-5xl mx-auto">
             <div>
-              <span className="text-xs text-indigo-400 font-bold uppercase tracking-wider">Target: {selectedUser?.name} | Tool: {selectedTool?.name}</span>
-              <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2 mt-1">
-                <ShieldCheck className="w-5 h-5 text-indigo-400" /> Select Protocol
+              <span className="text-xs text-slate-500 font-medium">
+                Target: <strong className="text-slate-900">{selectedUser?.name}</strong> • Tool: <strong className="text-slate-900">{selectedTool?.name}</strong>
+              </span>
+              <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2 mt-1">
+                <ShieldCheck className="w-5 h-5 text-slate-700" /> Select Protocol
               </h2>
-              <p className="text-xs text-slate-400 mt-1">Choose key exchange protocol for the simulation</p>
+              <p className="text-xs text-slate-500 mt-1">Choose the key exchange protocol for the simulation</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-6">
-              {protocols.map((proto) => (
-                <div
-                  key={proto.id}
-                  onClick={() => {
-                    setSelectedProtocol(proto);
-                    setStep(4);
-                  }}
-                  className={`p-6 rounded-3xl border transition-all cursor-pointer space-y-3 ${
-                    selectedProtocol?.id === proto.id 
-                      ? 'bg-indigo-600/20 border-indigo-500 shadow-xl' 
-                      : 'bg-slate-900/80 border-slate-800 hover:border-indigo-500/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-black text-slate-100 text-xl tracking-wide">{proto.name}</h3>
-                    <span className="px-3 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800 text-[10px] font-bold">
-                      {proto.type}
-                    </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {protocols.map((proto) => {
+                const isSelected = selectedProtocol?.id === proto.id;
+                return (
+                  <div
+                    key={proto.id}
+                    onClick={() => {
+                      setSelectedProtocol(proto);
+                      setStep(4);
+                    }}
+                    className={`p-5 rounded-2xl border transition-all duration-150 cursor-pointer space-y-2.5 ${
+                      isSelected
+                        ? 'bg-white border-slate-900 ring-1 ring-slate-900/10 shadow-sm'
+                        : 'bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold text-slate-900 text-lg">{proto.name}</h3>
+                      <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-medium">
+                        {proto.type}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 leading-relaxed">{proto.desc}</p>
                   </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{proto.desc}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
 
         {/* STEP 4: CONFIGURATION & KEY GENERATION */}
         {step === 4 && (
-          <div className="space-y-8 max-w-5xl mx-auto">
+          <div className="space-y-6 max-w-5xl mx-auto">
             {/* Active Connected Node Status Banner */}
-            <div className="p-4 rounded-3xl bg-gradient-to-r from-indigo-950/80 via-slate-900 to-slate-900 border border-indigo-500/40 shadow-xl flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></div>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0" />
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">CONNECTED TO REMOTE NODE:</span>
-                    <h3 className="text-base font-extrabold text-white">{selectedUser?.name || 'IIT Roorkee'}</h3>
-                    <span className="text-xs font-mono text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-500/30">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-slate-500">Connected Node:</span>
+                    <h3 className="text-sm font-semibold text-slate-900">{selectedUser?.name || 'IIT Roorkee'}</h3>
+                    <span className="text-[11px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/80">
                       {selectedUser?.ip || '192.168.1.101'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Quantum Key Distribution Secure Link Established • Latency: {selectedUser?.latency || '0.4 ms'}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    QKD link ready • Latency: {selectedUser?.latency || '0.4 ms'}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span> Channel Active
-                </span>
-              </div>
+              <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Channel Active
+              </span>
             </div>
 
-            <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/90 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Selected Configuration</span>
-                <div className="flex items-center gap-4 mt-1">
-                  <span className="text-sm font-bold text-slate-200">Target: <strong className="text-indigo-400">{selectedUser?.name}</strong></span>
-                  <span className="text-slate-600">|</span>
-                  <span className="text-sm font-bold text-slate-200">Tool: <strong className="text-indigo-400">{selectedTool?.name}</strong></span>
-                  <span className="text-slate-600">|</span>
-                  <span className="text-sm font-bold text-slate-200">Protocol: <strong className="text-indigo-400">{selectedProtocol?.name}</strong></span>
+                <span className="text-[11px] text-slate-500 font-medium uppercase tracking-wider block">Selected Configuration</span>
+                <div className="flex flex-wrap items-center gap-3 mt-1 text-xs">
+                  <span className="text-slate-600">Target: <strong className="text-slate-900">{selectedUser?.name}</strong></span>
+                  <span className="text-slate-300">•</span>
+                  <span className="text-slate-600">Tool: <strong className="text-slate-900">{selectedTool?.name}</strong></span>
+                  <span className="text-slate-300">•</span>
+                  <span className="text-slate-600">Protocol: <strong className="text-slate-900">{selectedProtocol?.name}</strong></span>
                 </div>
               </div>
 
-              <button 
+              <button
                 onClick={handleRunSimulation}
                 disabled={isSimulating}
-                className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 text-white font-bold text-xs rounded-2xl shadow-xl shadow-indigo-600/30 flex items-center gap-2 transition-all hover:scale-105 cursor-pointer"
+                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white font-medium text-xs rounded-xl flex items-center gap-2 transition-colors cursor-pointer"
               >
                 {isSimulating ? (
                   <>
@@ -555,7 +584,7 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
                   </>
                 ) : (
                   <>
-                    <Play className="w-4 h-4 fill-current" />
+                    <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Run Protocol & Generate Key</span>
                   </>
                 )}
@@ -563,136 +592,136 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
             </div>
 
             {/* Parameters Slider Form */}
-            <div className="p-6 rounded-3xl bg-slate-900/60 border border-slate-800 grid grid-cols-3 gap-6">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/90 grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
-                <label className="text-xs font-bold text-slate-300 flex items-center justify-between mb-2">
+                <label className="text-xs font-medium text-slate-700 flex items-center justify-between mb-2">
                   <span>Key Length (Bits)</span>
-                  <span className="text-indigo-400 font-mono">{numBits} Bits</span>
+                  <span className="text-slate-900 font-mono font-semibold">{numBits} Bits</span>
                 </label>
-                <input 
-                  type="range" 
-                  min="128" 
-                  max="1024" 
-                  step="128" 
-                  value={numBits} 
+                <input
+                  type="range"
+                  min="128"
+                  max="1024"
+                  step="128"
+                  value={numBits}
                   onChange={(e) => setNumBits(Number(e.target.value))}
-                  className="w-full accent-indigo-500 cursor-pointer"
+                  className="w-full accent-slate-900 cursor-pointer"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 flex items-center justify-between mb-2">
+                <label className="text-xs font-medium text-slate-700 flex items-center justify-between mb-2">
                   <span>Fiber Channel Distance</span>
-                  <span className="text-indigo-400 font-mono">{fiberDistance} km</span>
+                  <span className="text-slate-900 font-mono font-semibold">{fiberDistance} km</span>
                 </label>
-                <input 
-                  type="range" 
-                  min="5" 
-                  max="100" 
-                  step="5" 
-                  value={fiberDistance} 
+                <input
+                  type="range"
+                  min="5"
+                  max="100"
+                  step="5"
+                  value={fiberDistance}
                   onChange={(e) => setFiberDistance(Number(e.target.value))}
-                  className="w-full accent-indigo-500 cursor-pointer"
+                  className="w-full accent-slate-900 cursor-pointer"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 flex items-center justify-between mb-2">
+                <label className="text-xs font-medium text-slate-700 flex items-center justify-between mb-2">
                   <span>Channel Noise Rate (QBER)</span>
-                  <span className="text-indigo-400 font-mono">{(noiseRate * 100).toFixed(1)}%</span>
+                  <span className="text-slate-900 font-mono font-semibold">{(noiseRate * 100).toFixed(1)}%</span>
                 </label>
-                <input 
-                  type="range" 
-                  min="0.005" 
-                  max="0.08" 
-                  step="0.005" 
-                  value={noiseRate} 
+                <input
+                  type="range"
+                  min="0.005"
+                  max="0.08"
+                  step="0.005"
+                  value={noiseRate}
                   onChange={(e) => setNoiseRate(Number(e.target.value))}
-                  className="w-full accent-indigo-500 cursor-pointer"
+                  className="w-full accent-slate-900 cursor-pointer"
                 />
               </div>
             </div>
 
             {/* Result Sections Container */}
             {generatedKey && (
-              <div className="space-y-8 animate-fadeIn">
+              <div className="space-y-6 animate-view-enter">
                 {/* SECTION 1: GENERATED KEY */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                      <Key className="w-5 h-5 text-indigo-400" /> Generated Key
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                      <Key className="w-4 h-4 text-slate-700" /> Generated Key
                     </h3>
-                    <span className="text-xs font-mono text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1.5 shadow-lg shadow-emerald-500/10">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                      {generatedKey.isLiveQuantum ? "SIMULAQRON LIVE QUANTUM GENERATION" : "ACTIVE QKD KEY LOADED"}
+                    <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/80 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      {generatedKey.isLiveQuantum ? 'SimulaQron Live Quantum Generation' : 'Active QKD Key Loaded'}
                     </span>
                   </div>
 
-                  <div className="p-6 rounded-3xl bg-slate-900 border border-emerald-500/40 shadow-2xl space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
-                        <CheckCircle2 className="w-5 h-5" /> 
-                        {generatedKey.isLiveQuantum ? "Live BB84 Quantum Channel Exchange Complete" : "Key Exchange Successfully Completed"}
+                  <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-emerald-700 font-semibold text-sm">
+                        <CheckCircle2 className="w-4 h-4" />
+                        {generatedKey.isLiveQuantum ? 'Live BB84 Quantum Channel Exchange Complete' : 'Key Exchange Successfully Completed'}
                       </div>
                       <div className="flex items-center gap-2">
                         {generatedKey.keyId !== null && (
-                          <span className="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-mono font-bold flex items-center gap-1">
-                            <Database className="w-3.5 h-3.5 text-indigo-400" /> DB Key #{generatedKey.keyId}
+                          <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold flex items-center gap-1">
+                            <Database className="w-3.5 h-3.5 text-slate-500" /> DB Key #{generatedKey.keyId}
                           </span>
                         )}
-                        <span className="text-xs font-mono text-slate-400">STATUS: {generatedKey.status}</span>
+                        <span className="text-xs font-mono text-slate-500">{generatedKey.status}</span>
                       </div>
                     </div>
 
                     {/* Key Metadata from key_database.txt */}
-                    <div className="grid grid-cols-4 gap-3 text-xs font-mono bg-slate-950/60 p-3 rounded-2xl border border-slate-800/80">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                       <div>
-                        <span className="text-slate-500 block text-[10px] uppercase font-bold">DB Node Pair</span>
-                        <strong className="text-indigo-300">{generatedKey.pair}</strong>
+                        <span className="text-slate-500 block text-[10px] uppercase font-sans font-semibold">Node Pair</span>
+                        <strong className="text-slate-900">{generatedKey.pair}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[10px] uppercase font-bold">DB Protocol</span>
-                        <strong className="text-indigo-300">{generatedKey.protocol}</strong>
+                        <span className="text-slate-500 block text-[10px] uppercase font-sans font-semibold">Protocol</span>
+                        <strong className="text-slate-900">{generatedKey.protocol}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[10px] uppercase font-bold">DB Key Status</span>
-                        <strong className="text-emerald-400">{generatedKey.dbStatus}</strong>
+                        <span className="text-slate-500 block text-[10px] uppercase font-sans font-semibold">Key Status</span>
+                        <strong className="text-emerald-700">{generatedKey.dbStatus}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[10px] uppercase font-bold">Created Timestamp</span>
-                        <strong className="text-slate-300">{generatedKey.timestamp}</strong>
+                        <span className="text-slate-500 block text-[10px] uppercase font-sans font-semibold">Created</span>
+                        <strong className="text-slate-700">{generatedKey.timestamp}</strong>
                       </div>
                     </div>
 
                     {/* Generated Key Stream - Binary */}
                     <div>
-                      <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between mb-1">
-                        <span>{generatedKey.isLiveQuantum ? "Full Raw Binary Stream (SimulaQron Qubit Measurement)" : "Full Raw Binary Stream (from QKMS)"}</span>
-                        <span className="text-emerald-400 font-mono text-[10px]">{generatedKey.binarySample.length} Bits</span>
+                      <label className="text-[11px] font-medium text-slate-500 uppercase tracking-wider flex items-center justify-between mb-1.5">
+                        <span>{generatedKey.isLiveQuantum ? 'Raw Binary Stream (SimulaQron Qubit Measurement)' : 'Raw Binary Stream (from QKMS)'}</span>
+                        <span className="text-slate-700 font-mono text-[11px]">{generatedKey.binarySample.length} Bits</span>
                       </label>
-                      <div className="p-4 rounded-2xl bg-slate-950 font-mono text-xs text-emerald-400 border border-slate-800 break-all select-all max-h-28 overflow-y-auto leading-relaxed">
+                      <div className="p-3.5 rounded-xl bg-slate-50 font-mono text-xs text-slate-800 border border-slate-200 break-all select-all max-h-28 overflow-y-auto leading-relaxed">
                         {generatedKey.binarySample}
                       </div>
                     </div>
 
                     {/* Simulation Telemetry Metrics */}
                     {simMetrics && (
-                      <div className="grid grid-cols-4 gap-4 pt-2">
-                        <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase block font-bold">Estimated QBER</span>
-                          <span className="text-sm font-bold text-emerald-400 font-mono">{simMetrics.qber}</span>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                          <span className="text-[10px] text-slate-500 uppercase block font-semibold">Estimated QBER</span>
+                          <span className="text-sm font-semibold text-emerald-700 font-mono">{simMetrics.qber}</span>
                         </div>
-                        <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase block font-bold">Sifted Bits</span>
-                          <span className="text-sm font-bold text-indigo-400 font-mono">{simMetrics.siftedKeyLength} bits</span>
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                          <span className="text-[10px] text-slate-500 uppercase block font-semibold">Sifted Bits</span>
+                          <span className="text-sm font-semibold text-slate-900 font-mono">{simMetrics.siftedKeyLength} bits</span>
                         </div>
-                        <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase block font-bold">Final Secret Bits</span>
-                          <span className="text-sm font-bold text-cyan-400 font-mono">{simMetrics.finalKeyLength} bits</span>
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                          <span className="text-[10px] text-slate-500 uppercase block font-semibold">Final Secret Bits</span>
+                          <span className="text-sm font-semibold text-slate-900 font-mono">{simMetrics.finalKeyLength} bits</span>
                         </div>
-                        <div className="p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase block font-bold">Exchange Latency</span>
-                          <span className="text-sm font-bold text-slate-200 font-mono">{simMetrics.transmissionTime}</span>
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                          <span className="text-[10px] text-slate-500 uppercase block font-semibold">Exchange Latency</span>
+                          <span className="text-sm font-semibold text-slate-700 font-mono">{simMetrics.transmissionTime}</span>
                         </div>
                       </div>
                     )}
@@ -701,20 +730,20 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
 
                 {/* SECTION 2: AVAILABLE KEYS TABLE */}
                 {otherActiveKeys.length > 0 && (
-                  <div className="space-y-4 pt-4 border-t border-slate-800">
+                  <div className="space-y-3 pt-4 border-t border-slate-200">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-base font-bold text-emerald-400 flex items-center gap-2">
-                        <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Available Keys ({otherActiveKeys.length})
+                      <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Available Keys ({otherActiveKeys.length})
                       </h3>
-                      <span className="text-xs font-mono text-emerald-400/80 font-bold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
-                        ACTIVE DATABASE KEYS
+                      <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/80">
+                        Active Database Keys
                       </span>
                     </div>
 
-                    <div className="rounded-2xl bg-slate-900 border border-emerald-500/30 overflow-hidden shadow-xl">
-                      <div className="max-h-[500px] overflow-y-auto">
+                    <div className="rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-xs">
+                      <div className="max-h-[420px] overflow-y-auto">
                         <table className="w-full text-left border-collapse">
-                          <thead className="sticky top-0 bg-slate-950/90 backdrop-blur-md text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-800 z-10">
+                          <thead className="sticky top-0 bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200 z-10">
                             <tr>
                               <th className="py-3 px-4">Key ID</th>
                               <th className="py-3 px-4">Node Pair</th>
@@ -725,33 +754,33 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
                               <th className="py-3 px-4">Raw Binary Stream</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-800/80 text-xs font-mono">
+                          <tbody className="divide-y divide-slate-100 text-xs font-mono">
                             {otherActiveKeys.map((key) => (
-                              <tr key={key.id} className="hover:bg-emerald-500/5 transition-colors">
-                                <td className="py-3.5 px-4 whitespace-nowrap">
-                                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold inline-flex items-center gap-1">
-                                    <Database className="w-3.5 h-3.5 text-emerald-400" /> Key #{key.id}
+                              <tr key={key.id} className="hover:bg-slate-50/80 transition-colors">
+                                <td className="py-3 px-4 whitespace-nowrap">
+                                  <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1">
+                                    <Database className="w-3 h-3 text-slate-500" /> Key #{key.id}
                                   </span>
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-indigo-300">
+                                <td className="py-3 px-4 whitespace-nowrap font-medium text-slate-900">
                                   {key.pair}
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap text-indigo-300">
+                                <td className="py-3 px-4 whitespace-nowrap text-slate-700">
                                   {key.protocol}
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap text-slate-300">
+                                <td className="py-3 px-4 whitespace-nowrap text-slate-600">
                                   {key.bitLength} Bits
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap">
-                                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
+                                <td className="py-3 px-4 whitespace-nowrap">
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-200">
                                     ACTIVE
                                   </span>
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap text-slate-400">
+                                <td className="py-3 px-4 whitespace-nowrap text-slate-500">
                                   {key.timestamp}
                                 </td>
-                                <td className="py-3.5 px-4 min-w-[300px]">
-                                  <div className="p-2 rounded-lg bg-slate-950 text-emerald-400 text-[11px] border border-slate-800 truncate select-all" title={key.binaryKey}>
+                                <td className="py-3 px-4 min-w-[260px]">
+                                  <div className="p-2 rounded-lg bg-slate-50 text-slate-700 text-[11px] border border-slate-200 truncate select-all" title={key.binaryKey}>
                                     {key.binaryKey}
                                   </div>
                                 </td>
@@ -766,20 +795,20 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
 
                 {/* SECTION 3: DEACTIVATED KEYS TABLE */}
                 {deactivatedKeys.length > 0 && (
-                  <div className="space-y-4 pt-4 border-t border-slate-800">
+                  <div className="space-y-3 pt-4 border-t border-slate-200">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-base font-bold text-red-400 flex items-center gap-2">
-                        <XCircle className="w-5 h-5 text-red-400" /> Deactivated Keys ({deactivatedKeys.length})
+                      <h3 className="text-sm font-semibold text-rose-700 flex items-center gap-2">
+                        <XCircle className="w-4 h-4 text-rose-600" /> Deactivated Keys ({deactivatedKeys.length})
                       </h3>
-                      <span className="text-xs font-mono text-red-400 font-bold bg-red-500/10 px-3 py-1 rounded-full border border-red-500/20">
-                        STATUS: EXPIRED / DEACTIVATED
+                      <span className="text-[11px] font-medium text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200/80">
+                        Expired / Deactivated
                       </span>
                     </div>
 
-                    <div className="rounded-2xl bg-red-950/20 border border-red-500/40 overflow-hidden shadow-xl">
-                      <div className="max-h-[500px] overflow-y-auto">
+                    <div className="rounded-2xl bg-white border border-rose-200/80 overflow-hidden shadow-xs">
+                      <div className="max-h-[420px] overflow-y-auto">
                         <table className="w-full text-left border-collapse">
-                          <thead className="sticky top-0 bg-slate-950/90 backdrop-blur-md text-[11px] font-bold text-red-400/80 uppercase tracking-wider border-b border-red-900/40 z-10">
+                          <thead className="sticky top-0 bg-rose-50/70 text-[11px] font-semibold text-rose-700 uppercase tracking-wider border-b border-rose-200/80 z-10">
                             <tr>
                               <th className="py-3 px-4">Key ID</th>
                               <th className="py-3 px-4">Node Pair</th>
@@ -790,33 +819,33 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
                               <th className="py-3 px-4">Raw Binary Stream</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-red-900/30 text-xs font-mono">
+                          <tbody className="divide-y divide-rose-100 text-xs font-mono">
                             {deactivatedKeys.map((key) => (
-                              <tr key={key.id} className="hover:bg-red-500/5 transition-colors">
-                                <td className="py-3.5 px-4 whitespace-nowrap">
-                                  <span className="px-2.5 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/40 text-xs font-bold inline-flex items-center gap-1">
-                                    <Database className="w-3.5 h-3.5 text-red-400" /> Key #{key.id}
+                              <tr key={key.id} className="hover:bg-rose-50/40 transition-colors">
+                                <td className="py-3 px-4 whitespace-nowrap">
+                                  <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold inline-flex items-center gap-1">
+                                    <Database className="w-3 h-3 text-rose-500" /> Key #{key.id}
                                   </span>
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-red-200">
+                                <td className="py-3 px-4 whitespace-nowrap font-medium text-slate-900">
                                   {key.pair}
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap text-red-200">
+                                <td className="py-3 px-4 whitespace-nowrap text-slate-700">
                                   {key.protocol}
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap text-red-300">
+                                <td className="py-3 px-4 whitespace-nowrap text-slate-600">
                                   {key.bitLength} Bits
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap">
-                                  <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-[10px] font-bold border border-red-500/40">
+                                <td className="py-3 px-4 whitespace-nowrap">
+                                  <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-semibold border border-rose-200">
                                     EXPIRED
                                   </span>
                                 </td>
-                                <td className="py-3.5 px-4 whitespace-nowrap text-red-300/70">
+                                <td className="py-3 px-4 whitespace-nowrap text-slate-500">
                                   {key.timestamp}
                                 </td>
-                                <td className="py-3.5 px-4 min-w-[300px]">
-                                  <div className="p-2 rounded-lg bg-slate-950 text-red-400 text-[11px] border border-red-900/40 truncate select-all opacity-80" title={key.binaryKey}>
+                                <td className="py-3 px-4 min-w-[260px]">
+                                  <div className="p-2 rounded-lg bg-slate-50 text-rose-700 text-[11px] border border-rose-200/80 truncate select-all opacity-85" title={key.binaryKey}>
                                     {key.binaryKey}
                                   </div>
                                 </td>

@@ -104,53 +104,51 @@ export default function FileTransferModule({ connectedNode, onBack }) {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-slate-950 text-slate-100 font-sans overflow-hidden">
+    <div className="w-full h-full flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
       {/* Breadcrumb Header */}
       <BreadcrumbHeader onBack={onBack} title="Quantum P2P File Transfer Hub" />
 
       {/* Hidden Native File Input */}
-      <input 
-        type="file" 
-        ref={fileInputRef} 
-        onChange={handleSelectFiles} 
-        className="hidden" 
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleSelectFiles}
+        className="hidden"
       />
 
-      <div className="flex-1 p-8 overflow-y-auto flex flex-col gap-6">
+      <div className="flex-1 p-8 overflow-y-auto flex flex-col gap-6 max-w-6xl mx-auto w-full">
         {/* Header Stat Area */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
           <div>
-            <h1 className="text-2xl font-bold text-slate-100 flex items-center gap-2">
-              <Lock className="w-6 h-6 text-indigo-400" />
-              <span>Quantum-Encrypted File Transfer Hub</span>
+            <h1 className="text-xl font-semibold text-slate-900 flex items-center gap-2">
+              <Lock className="w-5 h-5 text-slate-700" />
+              <span>Encrypted File Transfer</span>
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              End-to-end AES-256-GCM chunked file transmission secured by BB84 quantum keys.
+            <p className="text-xs text-slate-500 mt-1">
+              End-to-end AES-256-GCM file transmission secured by BB84 quantum keys.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button 
-              disabled={uploading}
-              onClick={() => fileInputRef.current?.click()}
-              className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 text-white rounded-2xl text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all hover:scale-105"
-            >
-              {uploading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <FolderOpen className="w-4 h-4" />}
-              <span>{uploading ? "Encrypting & Sending..." : "Select & Send File"}</span>
-            </button>
-          </div>
+          <button
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-xl text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            {uploading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <FolderOpen className="w-4 h-4" />}
+            <span>{uploading ? 'Encrypting & Sending...' : 'Select & Send File'}</span>
+          </button>
         </div>
 
         {/* QKD Control Bar (Peer IP + Key Selector) */}
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
-              <Key className="w-4 h-4 text-indigo-400" />
-              <span className="text-xs font-bold text-slate-300">QKD Key ID:</span>
+              <Key className="w-4 h-4 text-slate-500" />
+              <span className="text-xs font-medium text-slate-700">QKD Key ID:</span>
               <select
                 value={selectedKeyId}
                 onChange={(e) => setSelectedKeyId(Number(e.target.value))}
-                className="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 font-mono"
+                className="bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-slate-400 font-mono"
               >
                 {qkdKeys.map((k) => (
                   <option key={k.id} value={k.id}>
@@ -161,101 +159,101 @@ export default function FileTransferModule({ connectedNode, onBack }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <Server className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-bold text-slate-300">Peer Receiver IP:</span>
+              <Server className="w-4 h-4 text-slate-500" />
+              <span className="text-xs font-medium text-slate-700">Peer Receiver IP:</span>
               <input
                 type="text"
                 value={peerIp}
                 onChange={(e) => setPeerIp(e.target.value)}
                 placeholder="e.g. 192.168.1.104"
-                className="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 font-mono w-36"
+                className="bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-slate-400 font-mono w-36"
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/30">
+          <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200/80">
             <ShieldCheck className="w-4 h-4" />
-            <span>TCP Port 6001 Active (Zero Key Exposure)</span>
+            <span>TCP Port 6001 Active</span>
           </div>
         </div>
 
         {/* Status Notification Banner */}
         {statusMessage && (
           <div className={`p-3 rounded-xl border text-xs font-mono flex items-center justify-between ${
-            statusMessage.type === 'success' 
-              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300' 
+            statusMessage.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
               : statusMessage.type === 'error'
-              ? 'bg-rose-950/60 border-rose-500/40 text-rose-300'
-              : 'bg-indigo-950/60 border-indigo-500/40 text-indigo-300'
+              ? 'bg-rose-50 border-rose-200 text-rose-800'
+              : 'bg-blue-50 border-blue-200 text-blue-800'
           }`}>
             <span>{statusMessage.text}</span>
-            <button onClick={() => setStatusMessage(null)} className="hover:opacity-75">✕</button>
+            <button onClick={() => setStatusMessage(null)} className="hover:opacity-75 cursor-pointer px-1">✕</button>
           </div>
         )}
 
         {/* Action Panel Cards: Send & Receive */}
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {/* Send Box */}
-          <div 
+          <div
             onClick={() => !uploading && fileInputRef.current?.click()}
-            className="p-8 rounded-3xl bg-gradient-to-br from-indigo-900/40 via-slate-900 to-slate-900 border border-indigo-500/30 hover:border-indigo-500 cursor-pointer transition-all group flex flex-col items-center justify-center text-center gap-3 shadow-xl"
+            className="p-6 rounded-2xl bg-white border border-slate-200/90 hover:border-slate-300 hover:shadow-sm cursor-pointer transition-all group flex flex-col items-center justify-center text-center gap-3"
           >
-            <div className="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-indigo-600/40">
-              <Send className="w-8 h-8" />
+            <div className="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Send className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-100 text-base">Send File with QKD Key #{selectedKeyId}</h3>
-              <p className="text-xs text-slate-400 mt-1">Encrypts payload locally and sends to {peerIp}:6001</p>
+              <h3 className="font-semibold text-slate-900 text-sm">Send File with QKD Key #{selectedKeyId}</h3>
+              <p className="text-xs text-slate-500 mt-1">Encrypts payload locally and sends to {peerIp}:6001</p>
             </div>
           </div>
 
           {/* Receive Box */}
-          <div className="p-8 rounded-3xl bg-gradient-to-br from-emerald-900/30 via-slate-900 to-slate-900 border border-emerald-500/30 transition-all group flex flex-col items-center justify-center text-center gap-3 shadow-xl">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/40">
-              <Upload className="w-8 h-8" />
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/90 flex flex-col items-center justify-center text-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center">
+              <Upload className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-100 text-base">File Receiver Active</h3>
-              <p className="text-xs text-slate-400 mt-1">Listening on TCP Port 6001 (auto-decrypts with local QKMS)</p>
+              <h3 className="font-semibold text-slate-900 text-sm">File Receiver Active</h3>
+              <p className="text-xs text-slate-500 mt-1">Listening on TCP Port 6001 (auto-decrypts with local QKMS)</p>
             </div>
           </div>
         </div>
 
         {/* Active Transfers List */}
-        <div className="flex-1 bg-slate-900/80 rounded-3xl border border-slate-800 p-6 flex flex-col">
+        <div className="flex-1 bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col shadow-xs">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <RefreshCw className="w-4 h-4 text-indigo-400" />
-              <span>Quantum File Transfer History</span>
+            <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              <RefreshCw className="w-4 h-4 text-slate-500" />
+              <span>Transfer History</span>
             </h2>
-            <span className="text-xs text-slate-400 font-mono">{transfers.length} Transferred Files</span>
+            <span className="text-xs text-slate-500 font-mono">{transfers.length} Files</span>
           </div>
 
           <div className="space-y-3 overflow-y-auto flex-1">
             {transfers.length === 0 ? (
-              <div className="h-40 flex flex-col items-center justify-center text-slate-500 text-xs">
-                <FileText className="w-8 h-8 text-slate-600 mb-2" />
-                <p>No file transfers recorded yet.</p>
-                <p className="text-[11px] text-slate-600">Select a file above to send it with QKD encryption!</p>
+              <div className="h-40 flex flex-col items-center justify-center text-slate-400 text-xs">
+                <FileText className="w-7 h-7 text-slate-300 mb-2" />
+                <p className="text-slate-600 font-medium">No file transfers recorded yet</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Select a file above to send it with QKD encryption</p>
               </div>
             ) : (
               transfers.map((item) => (
-                <div key={item.id} className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
+                <div key={item.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className={`p-2.5 rounded-xl ${
-                        item.direction === 'send' ? 'bg-indigo-600/20 text-indigo-400' : 'bg-emerald-600/20 text-emerald-400'
+                      <div className={`p-2 rounded-lg ${
+                        item.direction === 'send' ? 'bg-slate-200/70 text-slate-700' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
                       }`}>
-                        {item.direction === 'send' ? <ArrowUpRight className="w-5 h-5" /> : <ArrowDownLeft className="w-5 h-5" />}
+                        {item.direction === 'send' ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownLeft className="w-4 h-4" />}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-slate-200">{item.name}</h4>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
+                          <h4 className="text-xs font-semibold text-slate-900">{item.name}</h4>
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white text-slate-600 border border-slate-200">
                             Key #{item.key_id}
                           </span>
                         </div>
-                        <span className="text-[11px] text-slate-400 font-mono">
+                        <span className="text-[11px] text-slate-500 font-mono">
                           {item.direction === 'send' ? `Sent to ${item.peer}` : `Received from ${item.peer}`} • {item.size} • {item.timestamp}
                         </span>
                       </div>
@@ -263,18 +261,18 @@ export default function FileTransferModule({ connectedNode, onBack }) {
 
                     <div className="flex items-center gap-3">
                       <div className="text-right">
-                        <span className="text-xs font-mono font-bold text-emerald-400 flex items-center gap-1 justify-end">
+                        <span className="text-xs font-mono font-medium text-emerald-700 flex items-center gap-1 justify-end">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {item.status}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-500">SHA-256: {item.sha256}</span>
+                        <span className="text-[10px] font-mono text-slate-400">SHA-256: {item.sha256}</span>
                       </div>
 
                       {item.direction === 'receive' && (
                         <a
                           href={`http://localhost:8000/api/files/download/${encodeURIComponent(item.name)}`}
                           download={item.name}
-                          className="p-2 bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 rounded-xl transition-colors flex items-center gap-1 text-xs"
+                          className="p-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg transition-colors flex items-center gap-1 text-xs"
                           title="Download Decrypted File"
                         >
                           <Download className="w-4 h-4" />
@@ -283,11 +281,11 @@ export default function FileTransferModule({ connectedNode, onBack }) {
                     </div>
                   </div>
 
-                  <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800">
-                    <div 
+                  <div className="w-full bg-slate-200/80 h-1.5 rounded-full overflow-hidden">
+                    <div
                       className="h-full bg-emerald-500 transition-all duration-300"
                       style={{ width: `${item.progress || 100}%` }}
-                    ></div>
+                    />
                   </div>
                 </div>
               ))

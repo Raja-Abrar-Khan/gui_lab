@@ -76,10 +76,10 @@ export default function App() {
   };
 
   return (
-    <div className="w-screen h-screen bg-slate-950 text-slate-100 flex overflow-hidden font-sans select-none">
-      {/* Left Navigation Icon Rail */}
-      <aside className="w-20 bg-slate-900 border-r border-slate-800/80 flex flex-col items-center py-5 justify-between z-30 flex-shrink-0">
-        <div className="flex flex-col items-center gap-5 w-full">
+    <div className="w-screen h-screen bg-slate-50 text-slate-900 flex overflow-hidden font-sans select-none">
+      {/* Left Navigation Rail */}
+      <aside className="w-20 bg-white border-r border-slate-200/80 flex flex-col items-center py-5 justify-between z-30 flex-shrink-0">
+        <div className="flex flex-col items-center gap-2 w-full px-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -88,30 +88,30 @@ export default function App() {
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
                 title={item.label}
-                className={`relative group p-3 rounded-2xl transition-all duration-200 flex flex-col items-center gap-1 ${
+                className={`relative w-full py-2.5 px-1 rounded-xl transition-all duration-150 flex flex-col items-center gap-1 cursor-pointer ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 scale-105'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <Icon className="w-5 h-5" />
-                <span className="text-[9px] font-medium leading-none tracking-tight">{item.label}</span>
-                {isActive && (
-                  <span className="absolute -right-1 top-1/2 -translate-y-1/2 w-1.5 h-5 bg-indigo-400 rounded-l-full"></span>
-                )}
+                <Icon className="w-4.5 h-4.5" strokeWidth={isActive ? 2.2 : 1.8} />
+                <span className="text-[10px] font-medium leading-none tracking-tight">{item.label}</span>
               </button>
             );
           })}
         </div>
 
         {/* User Profile Avatar */}
-        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white shadow-md text-xs cursor-pointer">
-          US
+        <div
+          className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-semibold text-slate-700 text-xs cursor-pointer hover:bg-slate-200/70 transition-colors"
+          title="Local Node Operator"
+        >
+          OP
         </div>
       </aside>
 
       {/* Main App Canvas */}
-      <main className="flex-1 h-full overflow-hidden relative bg-slate-950">
+      <main key={activeTab} className="flex-1 h-full overflow-hidden relative bg-slate-50 animate-view-enter">
         {renderActiveModule()}
       </main>
     </div>
