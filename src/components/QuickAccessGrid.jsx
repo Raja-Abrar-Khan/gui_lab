@@ -64,44 +64,50 @@ export default function QuickAccessGrid({ connectedNode, onModuleSelect }) {
           </div>
         </div>
 
-        {/* Connected Node Status Bar */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0" />
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-slate-500">Connected Node:</span>
-                <h3 className="text-sm font-semibold text-slate-900">{connectedNode?.name || 'IIT Roorkee'}</h3>
-                <span className="text-[11px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/80">
-                  {connectedNode?.ip || '192.168.1.101'}
-                </span>
-                <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80">
-                  BB84 Active
-                </span>
+        {/* Connected Node Status Bar — shown only after a BB84 connection is established */}
+        {connectedNode && (
+          <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0" />
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-slate-500">BB84 Connected:</span>
+                  <h3 className="text-sm font-semibold text-slate-900">{connectedNode.name}</h3>
+                  <span className="text-[11px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/80">
+                    {connectedNode.ip}
+                  </span>
+                  {connectedNode.keyId && (
+                    <span className="text-[11px] font-mono font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80">
+                      Key #{connectedNode.keyId} Active
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  {connectedNode.peerSynced
+                    ? `Key #${connectedNode.keyId} synchronized with peer (${connectedNode.ip})`
+                    : 'Local BB84 key active • Ready for Video Call, Chat & File Transfer'}
+                </p>
               </div>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Latency: {connectedNode?.latency || '0.4 ms'} • Session synchronized
-              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onModuleSelect && onModuleSelect('videoConf')}
+                className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <Video className="w-3.5 h-3.5" /> Video Call
+              </button>
+              <button
+                type="button"
+                onClick={() => onModuleSelect && onModuleSelect('chat')}
+                className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors border border-slate-200 cursor-pointer flex items-center gap-1.5"
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-slate-500" /> Chat Node
+              </button>
             </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onModuleSelect && onModuleSelect('videoConf')}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5"
-            >
-              <Video className="w-3.5 h-3.5" /> Video Call
-            </button>
-            <button
-              type="button"
-              onClick={() => onModuleSelect && onModuleSelect('chat')}
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors border border-slate-200 cursor-pointer flex items-center gap-1.5"
-            >
-              <MessageSquare className="w-3.5 h-3.5 text-slate-500" /> Chat Node
-            </button>
-          </div>
-        </div>
+        )}
 
         {/* System Interface Primary Card */}
         <div>

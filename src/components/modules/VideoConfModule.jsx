@@ -53,8 +53,8 @@ export default function VideoConfModule({ connectedNode, onBack }) {
   const [keys, setKeys] = useState([]);
   const [selectedKeyId, setSelectedKeyId] = useState(() => Number(sessionStorage.getItem('selectedKeyId')) || 1);
 
-  const targetNodeName = connectedNode?.name || 'IIT Roorkee';
-  const targetNodeIp = connectedNode?.ip || '192.168.1.101';
+  const targetNodeName = connectedNode?.name || 'Peer Node';
+  const targetNodeIp = connectedNode?.ip || '';
   const callStatusLabel = {
     idle: 'Not connected',
     starting: 'Starting call...',

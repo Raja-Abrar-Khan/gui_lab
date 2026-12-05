@@ -22,20 +22,24 @@ import CloudStorageModule from './components/modules/CloudStorageModule';
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
 
-  // Load connected node from sessionStorage or fallback to default (IIT Roorkee)
+  // Connected node is null until a BB84 session is established in System Interface
   const [connectedNode, setConnectedNode] = useState(() => {
     try {
       const saved = sessionStorage.getItem('connectedNode');
-      return saved ? JSON.parse(saved) : { id: 'iit-roorkee', name: 'IIT Roorkee', ip: '192.168.1.101', status: 'Online', latency: '0.4 ms', protocol: 'BB84' };
+      return saved ? JSON.parse(saved) : null;
     } catch {
-      return { id: 'iit-roorkee', name: 'IIT Roorkee', ip: '192.168.1.101', status: 'Online', latency: '0.4 ms', protocol: 'BB84' };
+      return null;
     }
   });
 
   const handleUpdateConnectedNode = (node) => {
     setConnectedNode(node);
     try {
-      sessionStorage.setItem('connectedNode', JSON.stringify(node));
+      if (node) {
+        sessionStorage.setItem('connectedNode', JSON.stringify(node));
+      } else {
+        sessionStorage.removeItem('connectedNode');
+      }
     } catch {
       // ignore storage errors
     }

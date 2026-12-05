@@ -148,6 +148,7 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
 
   // Simulation execution state
   const [isSimulating, setIsSimulating] = useState(false);
+  const [simError, setSimError] = useState('');
   const [generatedKey, setGeneratedKey] = useState(null);
   const [simMetrics, setSimMetrics] = useState(null);
 
@@ -157,110 +158,83 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
 
   const handleRunSimulation = async () => {
     setIsSimulating(true);
+    setSimError('');
     setGeneratedKey(null);
     setSimMetrics(null);
     setOtherActiveKeys([]);
     setDeactivatedKeys([]);
 
     try {
-      // Call REAL SimulaQron quantum backend
+      // Call REAL SimulaQron quantum backend and sync with peer_ip if reachable
       const res = await fetch('http://localhost:8000/api/qkd/run_simulaqron', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ num_qubits: numBits || 100 })
+        body: JSON.stringify({
+          num_qubits: numBits || 100,
+          peer_ip: selectedUser?.ip || null,
+        })
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        
-        // Save selected key to global session for Chat & File Transfer
-        sessionStorage.setItem('selectedKeyId', data.key_id);
-        if (selectedUser) {
-          sessionStorage.setItem('connectedNode', JSON.stringify(selectedUser));
-          if (onNodeSelect) onNodeSelect(selectedUser);
-        }
-
-        setGeneratedKey({
-          keyId: data.key_id,
-          hex: data.secret_key_hex,
-          binarySample: data.secret_key_binary,
-          length: 256,
-          status: 'KEY_EXCHANGED_SECURE',
-          dbStatus: 'ACTIVE',
-          timestamp: data.timestamp,
-          pair: `${selectedUser?.name || 'Node'}-Bob`,
-          protocol: data.protocol || 'BB84',
-          isLiveQuantum: true
-        });
-
-        setSimMetrics({
-          qber: data.qber || '2.14%',
-          siftedKeyLength: data.sifted_length || 54,
-          finalKeyLength: 256,
-          transmissionTime: (data.execution_time ? data.execution_time + ' s' : '4.86 s')
-        });
-
-        // Refresh all keys list from backend
-        try {
-          const keysRes = await fetch('http://localhost:8000/api/qkd/keys');
-          if (keysRes.ok) {
-            const keysData = await keysRes.json();
-            const activeList = keysData.keys.filter(k => k.id !== data.key_id);
-            setOtherActiveKeys(activeList.map(k => ({
-              id: k.id,
-              protocol: k.protocol,
-              bitLength: k.length,
-              status: k.status,
-              pair: k.owner,
-              timestamp: k.timestamp,
-              binaryKey: k.preview
-            })));
-          }
-        } catch (_) {}
-
-        setIsSimulating(false);
-        return;
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.detail || 'SimulaQron execution failed');
       }
-    } catch (err) {
-      console.warn("SimulaQron live endpoint unavailable, falling back to local simulation:", err);
-    }
 
-    // Fallback if backend is offline
-    setTimeout(() => {
-      const dbKeys = parseKeyDatabase(keyDatabaseRaw);
-      const activeKeys = dbKeys.filter(k => k.status.toUpperCase() === 'ACTIVE');
-      const expiredOrDeactivatedKeys = dbKeys.filter(k => k.status.toUpperCase() !== 'ACTIVE');
-
-      let selectedRecord = activeKeys[0] || null;
-      const remainingActive = activeKeys.filter(k => k.id !== selectedRecord?.id);
-
-      setOtherActiveKeys(remainingActive);
-      setDeactivatedKeys(expiredOrDeactivatedKeys);
-
-      let binKey = selectedRecord ? selectedRecord.binaryKey : '0'.repeat(256);
-      let hexKey = selectedRecord ? binaryToHex(selectedRecord.binaryKey) : '0x0';
+      // Save selected key and connected BB84 node to global session
+      sessionStorage.setItem('selectedKeyId', data.key_id);
+      const activeNode = {
+        ...(selectedUser || { id: 'peer', name: 'Peer Node', ip: '127.0.0.1' }),
+        keyId: data.key_id,
+        peerSynced: Boolean(data.peer_synced),
+        protocol: data.protocol || 'BB84',
+      };
+      sessionStorage.setItem('connectedNode', JSON.stringify(activeNode));
+      if (onNodeSelect) onNodeSelect(activeNode);
 
       setGeneratedKey({
-        keyId: selectedRecord ? selectedRecord.id : 1,
-        hex: hexKey,
-        binarySample: binKey,
-        length: selectedRecord ? selectedRecord.bitLength : 256,
+        keyId: data.key_id,
+        hex: data.secret_key_hex,
+        binarySample: data.secret_key_binary,
+        length: 256,
         status: 'KEY_EXCHANGED_SECURE',
-        dbStatus: selectedRecord ? selectedRecord.status : 'ACTIVE',
-        timestamp: selectedRecord ? selectedRecord.timestamp : new Date().toISOString(),
-        pair: selectedRecord ? selectedRecord.pair : `${selectedUser?.name || 'Node'}-Local`,
-        protocol: selectedRecord ? selectedRecord.protocol : (selectedProtocol?.name || 'BB84')
+        dbStatus: 'ACTIVE',
+        timestamp: data.timestamp,
+        pair: `${selectedUser?.name || 'Node'}-Bob`,
+        protocol: data.protocol || 'BB84',
+        isLiveQuantum: true,
+        peerSynced: Boolean(data.peer_synced),
+        peerSyncError: data.peer_sync_error || null,
       });
 
       setSimMetrics({
-        qber: '2.18%',
-        siftedKeyLength: 54,
+        qber: data.qber || '2.14%',
+        siftedKeyLength: data.sifted_length || 54,
         finalKeyLength: 256,
-        transmissionTime: '4.86 s'
+        transmissionTime: (data.execution_time ? data.execution_time + ' s' : '4.86 s')
       });
 
+      // Refresh all keys list from backend
+      try {
+        const keysRes = await fetch('http://localhost:8000/api/qkd/keys');
+        if (keysRes.ok) {
+          const keysData = await keysRes.json();
+          const activeList = keysData.keys.filter(k => k.id !== data.key_id);
+          setOtherActiveKeys(activeList.map(k => ({
+            id: k.id,
+            protocol: k.protocol,
+            bitLength: k.length,
+            status: k.status,
+            pair: k.owner,
+            timestamp: k.timestamp,
+            binaryKey: k.preview
+          })));
+        }
+      } catch (_) {}
+    } catch (err) {
+      setSimError(err.message || 'Could not reach SimulaQron backend at localhost:8000');
+    } finally {
       setIsSimulating(false);
-    }, 1200);
+    }
   };
 
   return (
@@ -344,7 +318,6 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
                     key={user.id}
                     onClick={() => {
                       setSelectedUser(user);
-                      if (onNodeSelect) onNodeSelect(user);
                       setStep(2);
                     }}
                     className={`p-5 rounded-2xl border transition-all duration-150 cursor-pointer flex flex-col justify-between h-44 relative group ${
@@ -642,6 +615,13 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
               </div>
             </div>
 
+            {/* Error Banner */}
+            {simError && (
+              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                {simError}
+              </div>
+            )}
+
             {/* Result Sections Container */}
             {generatedKey && (
               <div className="space-y-6 animate-view-enter">
@@ -669,7 +649,13 @@ export default function SystemInterfaceModule({ connectedNode, onNodeSelect, onB
                             <Database className="w-3.5 h-3.5 text-slate-500" /> DB Key #{generatedKey.keyId}
                           </span>
                         )}
-                        <span className="text-xs font-mono text-slate-500">{generatedKey.status}</span>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
+                          generatedKey.peerSynced
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}>
+                          {generatedKey.peerSynced ? `Synced with ${selectedUser?.ip}` : 'Local Only (Peer not reached)'}
+                        </span>
                       </div>
                     </div>
 
