@@ -85,6 +85,13 @@ export default function VideoConfModule({ connectedNode, onBack }) {
         if (isActive) {
           setCallStatus(status);
           setLocalAddresses(info.local_addresses || []);
+          if (info.qkd_session?.peer_ip) {
+            setHostAddress((prev) => prev || info.qkd_session.peer_ip);
+          }
+          if (info.qkd_session?.key_id && !sessionStorage.getItem('selectedKeyId')) {
+            setSelectedKeyId(info.qkd_session.key_id);
+            sessionStorage.setItem('selectedKeyId', info.qkd_session.key_id);
+          }
           setActionError('');
         }
       } catch {
@@ -253,6 +260,32 @@ export default function VideoConfModule({ connectedNode, onBack }) {
               )}
             </select>
           </div>
+
+          {!isInCall && (
+            <>
+              <button
+                type="button"
+                onClick={() => startCall('/call/host', { key_id: Number(selectedKeyId) })}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Host call using active QKD key"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Host Call</span>
+              </button>
+
+              {(hostAddress || targetNodeIp) && (
+                <button
+                  type="button"
+                  onClick={() => startCall('/call/join', { host: (hostAddress || targetNodeIp).trim(), key_id: Number(selectedKeyId) })}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Join already-connected BB84 peer"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Join {(hostAddress || targetNodeIp).trim()}</span>
+                </button>
+              )}
+            </>
+          )}
 
           <button
             onClick={() => setShowNetworkModal(!showNetworkModal)}
